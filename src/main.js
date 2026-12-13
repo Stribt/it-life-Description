@@ -1,10 +1,12 @@
 import { loadGame, saveGame } from "./storage.js";
-import { createInitialState, formatMoney, performAction, hireJob, purchaseComputer } from "./engine.js";
+import { createInitialState, formatMoney, performAction, hireJob, purchaseComputer, purchaseComponent, installComponent, getBuildStatus, assembleComputer, repairComputer } from "./engine.js";
 import { JOBS, COMPUTERS } from "./catalog.js";
+import { COMPONENTS, COMPONENT_TYPES, componentById } from "./components.js";
 
 const $ = id => document.getElementById(id);
 let state;
 let toastTimer;
+let selectedPartType = "motherboard";
 const dialog = $("game-dialog");
 
 function showFatalError(error) {
@@ -71,13 +73,17 @@ function renderJob() {
 }
 function renderShop() {
   const computer = COMPUTERS.find(item => item.id === state.player.computerId);
+  const buildStatus = getBuildStatus(state.player);
+  const installedCount = Object.values(state.player.pcBuild || {}).filter(Boolean).length;
   $("shop-content").innerHTML = computer
     ? '<div class="shop-item"><strong>✓ ' + escapeHtml(computer.name) + '</strong><p>' +
       escapeHtml(computer.cpu) + ' (' + escapeHtml(computer.cpuMHz) + ')<br>' +
       escapeHtml(computer.ram) + ' ' + escapeHtml(computer.ramType) + '<br>' +
       escapeHtml(computer.gpu) + ' · ' + escapeHtml(computer.storage) + '<br>' +
       escapeHtml(computer.bus) + ' · ' + escapeHtml(computer.os) + '</p></div>'
-    : '<div class="shop-item"><strong>Компьютера пока нет</strong><p>Первый компьютер откроет новые возможности обучения и работы.</p></div>';
+    : buildStatus.complete && buildStatus.compatible
+      ? '<div class="shop-item"><strong>✓ Собранный ПК</strong><p>Комплектующих: 7/7 · Состояние: ' + (state.player.pcCondition ?? 100) + '%</p></div>'
+      : '<div class="shop-item"><strong>Сборка ПК: ' + installedCount + '/7</strong><p>Установи совместимые комплектующие.</p></div>';
 }
 function render() {
   $("date-label").textContent = dateText();
@@ -149,6 +155,75 @@ function showShop() {
   }).join("");
   openDialog("Компьютерный магазин", html);
 }
+function showComputer() {
+  const build = state.player.pcBuild || {};
+  const status = getBuildStatus(state.player);
+  const categories = COMPONENT_TYPES.map(type =>
+    '<button class="nav-item ' + (selectedPartType === type.id ? 'active' : '') +
+    '" data-part-filter="' + type.id + '">' + type.label + '</button>'
+  ).join("");
+  const installed = Object.entries(build).map(([slot,id]) => {
+    const part = componentById(id);
+    return '<div class="dialog-option"><div><b>' + (part ? escapeHtml(part.name) : slot) +
+      '</b><br><span class="muted">' + (part ? part.label + ' · ' + part.year : 'Не установлено') +
+      '</span></div><span>' + (part ? 'Установлено' : '—') + '</span></div>';
+  }).join("");
+  const parts = COMPONENTS.filter(part => part.type === selectedPartType && part.year <= state.time.year)
+    .sort((a,b)=>b.year-a.year).map(part => {
+      const owned = state.player.inventory.includes(part.id);
+      const isInstalled = build[part.type] === part.id;
+      const meta = [
+        part.socket ? 'Сокет: '+part.socket : '',
+        part.ramType ? 'Память: '+part.ramType : '',
+        part.bus ? 'Шина: '+part.bus : '',
+        part.interface ? 'Интерфейс: '+part.interface : '',
+        part.formFactor ? 'Форм-фактор: '+part.formFactor : '',
+        part.capacity ? 'Объём: '+part.capacity : '',
+        part.clock ? 'Частота: '+part.clock : '',
+        part.wattage ? 'Мощность: '+part.wattage+' W' : ''
+      ].filter(Boolean).join(' · ');
+      const action = isInstalled ? 'Установлено' : owned ? 'Установить' : 'Купить';
+      const disabled = isInstalled || (!owned && state.player.money < part.price);
+      return '<div class="dialog-option"><div><b>'+escapeHtml(part.name)+'</b><br><span class="muted">'+
+        escapeHtml(meta)+'<br>Появилось: '+part.year+' · '+formatMoney(part.price)+'</span></div>'+
+        '<button data-component="'+part.id+'" '+(disabled?'disabled':'')+'>'+action+'</button></div>';
+    }).join("");
+  const issues = status.issues.map(issue=>'<li>'+escapeHtml(issue)+'</li>').join("");
+  const buildButton = status.complete && status.compatible
+    ? '<button class="wide-button" data-assemble>Собрать компьютер</button>'
+    : '<button class="wide-button" disabled>Сборка пока невозможна</button>';
+  const body = '<p class="muted">Собирай ПК из семи отдельных компонентов. Проверяются сокет, память, шины, питание и корпус.</p>'+
+    '<h3>Текущая конфигурация</h3>'+installed+
+    '<div class="shop-item"><b>Проверка совместимости</b><ul class="event-log">'+issues+'</ul>'+buildButton+'</div>'+
+    '<h3>Магазин комплектующих</h3><div class="component-filters">'+categories+'</div>'+parts;
+  openDialog("Сборка компьютера",body);
+}
+function handleComponent(id) {
+  const owned = state.player.inventory.includes(id);
+  const result = owned ? installComponent(state,id) : purchaseComponent(state,id);
+  if (!result.ok) { notify(result.message); return; }
+  state = result.state;
+  persist();
+  showComputer();
+  notify(result.message);
+}
+function handleAssemble() {
+  const result = assembleComputer(state);
+  if (!result.ok) { notify(result.message); return; }
+  state = result.state;
+  persist();
+  showComputer();
+  notify(result.message);
+}
+function handleRepair() {
+  const result = repairComputer(state);
+  if (!result.ok) { notify(result.message); return; }
+  state = result.state;
+  persist();
+  showComputer();
+  notify(result.message);
+}
+
 function handleHire(id) {
   const result = hireJob(state, id);
   if (!result.ok) { notify(result.message); return; }
@@ -167,7 +242,8 @@ function handleBuy(id) {
 }
 function handleNavigation(tab, button) {
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
-  if (tab === "shop" || tab === "computer") showShop();
+  if (tab === "computer") showComputer();
+  else if (tab === "shop") showShop();
   else if (tab === "work") showJobs();
   else if (tab === "skills") {
     openDialog("Навыки персонажа",
@@ -192,11 +268,17 @@ function boot() {
     const searchButton = target.closest("[data-search-vacancies]");
     const hireButton = target.closest("[data-hire]");
     const buyButton = target.closest("[data-buy]");
+    const componentButton = target.closest("[data-component]");
+    const filterButton = target.closest("[data-part-filter]");
+    const assembleButton = target.closest("[data-assemble]");
     if (actionButton) applyAction(actionButton.dataset.action);
     else if (navButton) handleNavigation(navButton.dataset.tab, navButton);
     else if (searchButton && applyAction("search")) showJobs();
     else if (hireButton) handleHire(hireButton.dataset.hire);
     else if (buyButton && !buyButton.disabled) handleBuy(buyButton.dataset.buy);
+    else if (componentButton && !componentButton.disabled) handleComponent(componentButton.dataset.component);
+    else if (filterButton) { selectedPartType = filterButton.dataset.partFilter; showComputer(); }
+    else if (assembleButton) handleAssemble();
     else if (target.closest("#job-button")) showJobs();
     else if (target.closest("#shop-button")) showShop();
   });

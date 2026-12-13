@@ -70,7 +70,7 @@ function applyAction(action) {
 }
 function openDialog(title, body) {
   $("dialog-content").innerHTML = `<span class="eyebrow">IT LIFE · ${state.time.year}</span><h2>${title}</h2>${body}`;
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 function showJobs() {
   if (!state.player.hasSearched) {

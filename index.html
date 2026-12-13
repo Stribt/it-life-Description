@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="IT LIFE — симулятор жизни IT-специалиста, начинающийся в 1990 году.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+  <title>IT LIFE — 1990</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="IT LIFE — главная"><span class="brand-mark">IT</span><span>IT LIFE <small>PERSONAL COMPUTER LIFE SIMULATOR</small></span></a>
+      <div class="top-meta"><span class="year-chip" id="date-label">1 ЯНВ 1990</span><span class="clock" id="clock-label">08:00</span></div>
+    </header>
+
+    <main>
+      <section class="status-strip">
+        <div><span class="eyebrow">КАПИТАЛ</span><strong id="money-value">5 000 ₽</strong></div>
+        <div><span class="eyebrow">ВОЗРАСТ</span><strong id="age-value">18 лет</strong></div>
+        <div><span class="eyebrow">РАБОТА</span><strong id="job-value">Безработный</strong></div>
+        <div><span class="eyebrow">КОМПЬЮТЕР</span><strong id="pc-value">Нет</strong></div>
+      </section>
+
+      <section class="game-layout">
+        <div class="main-column">
+          <section class="room-panel panel">
+            <div class="panel-heading"><div><span class="eyebrow">ТВОЁ ЖИЛЬЁ · 1990</span><h1>Моя комната</h1></div><span class="live-dot">НОВАЯ ЖИЗНЬ</span></div>
+            <div class="room-scene" role="img" aria-label="Пиксельная комната 1990 года">
+              <div class="window"><div class="window-sky"></div><div class="window-sill"></div></div>
+              <div class="poster">COMPUTER<br>WORLD <b>1990</b></div>
+              <div class="shelf"><i></i><i></i><i></i></div>
+              <div class="desk">
+                <div class="lamp"><i></i></div>
+                <div class="computer" id="computer-art"><div class="monitor"><div class="screen"><span id="screen-text">NO SIGNAL</span><i></i></div><div class="monitor-led"></div></div><div class="computer-case"><i></i><i></i></div></div>
+                <div class="keyboard"></div><div class="mouse"></div>
+                <div class="desk-leg left"></div><div class="desk-leg right"></div>
+              </div>
+              <div class="chair"><i></i></div>
+              <div class="plant"><i></i><b></b></div>
+              <div class="floor"></div>
+              <div class="room-caption" id="room-caption">Пока здесь только стол и мечта стать айтишником.</div>
+            </div>
+            <div class="room-footer"><span>⌂ СЪЁМНАЯ КОМНАТА</span><span>ЭЛЕКТРИЧЕСТВО ВКЛЮЧЕНО</span></div>
+          </section>
+
+          <section class="panel needs-panel">
+            <div class="panel-heading"><div><span class="eyebrow">СОСТОЯНИЕ ПЕРСОНАЖА</span><h2>Потребности</h2></div><span class="muted small">Показатели меняются после действий</span></div>
+            <div class="needs-grid" id="needs-grid"></div>
+          </section>
+
+          <section class="panel actions-panel">
+            <div class="panel-heading"><div><span class="eyebrow">ЧТО БУДЕМ ДЕЛАТЬ?</span><h2>Действия</h2></div><span class="muted small">Время движется только по твоему выбору</span></div>
+            <div class="action-grid">
+              <button class="action-card" data-action="rest"><span class="action-icon">☕</span><b>Отдохнуть</b><small>1 час · энергия +25</small></button>
+              <button class="action-card" data-action="sleep"><span class="action-icon">☾</span><b>Поспать</b><small>8 часов · восстановление</small></button>
+              <button class="action-card" data-action="eat"><span class="action-icon">▤</span><b>Поесть</b><small>30 минут · от 120 ₽</small></button>
+              <button class="action-card" data-action="study"><span class="action-icon">⌨</span><b>Учиться</b><small>2 часа · навык IT +1</small></button>
+              <button class="action-card action-primary" data-action="search"><span class="action-icon">⌕</span><b>Искать работу</b><small>1 час · поиск вакансии</small></button>
+              <button class="action-card" data-action="work"><span class="action-icon">▣</span><b>Работать</b><small>8 часов · получить зарплату</small></button>
+            </div>
+            <p class="hint" id="action-hint">Начни с поиска работы или изучения компьютерного дела.</p>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel profile-panel">
+            <span class="eyebrow">ЛИЧНОЕ ДЕЛО</span><div class="avatar">👨🏻‍💻</div><h2 id="player-name">Молодой специалист</h2><p class="muted small">Начало большого пути</p>
+            <div class="profile-stat"><span>Навык IT</span><b id="skill-value">0 ур.</b></div>
+            <div class="profile-stat"><span>Стресс</span><b id="stress-value">0%</b></div>
+            <div class="profile-stat"><span>Стаж</span><b id="experience-value">0 дней</b></div>
+          </section>
+
+          <section class="panel job-panel">
+            <span class="eyebrow">КАРЬЕРА</span><h2>Трудоустройство</h2>
+            <div id="job-content"><p class="muted small">У тебя пока нет работы. Попробуй найти первую вакансию.</p></div>
+            <button class="wide-button" id="job-button">Найти работу</button>
+          </section>
+
+          <section class="panel shop-panel">
+            <span class="eyebrow">КОМПЬЮТЕРНЫЙ МАГАЗИН</span><h2>Техника эпохи</h2>
+            <div id="shop-content"></div>
+            <button class="wide-button secondary-button" id="shop-button">Открыть магазин</button>
+          </section>
+
+          <section class="panel log-panel"><div class="panel-heading"><div><span class="eyebrow">ИСТОРИЯ</span><h2>События</h2></div></div><ul id="event-log" class="event-log"><li>1 января 1990 — новая жизнь начинается.</li></ul></section>
+        </aside>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Разделы игры">
+      <button class="nav-item active" data-tab="home"><span>⌂</span>Дом</button>
+      <button class="nav-item" data-tab="computer"><span>▣</span>Компьютер</button>
+      <button class="nav-item" data-tab="work"><span>▤</span>Работа</button>
+      <button class="nav-item" data-tab="shop"><span>▦</span>Магазин</button>
+      <button class="nav-item" data-tab="skills"><span>✧</span>Навыки</button>
+    </nav>
+  </div>
+
+  <dialog id="game-dialog" class="game-dialog"><form method="dialog"><button class="dialog-close" aria-label="Закрыть">×</button></form><div id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

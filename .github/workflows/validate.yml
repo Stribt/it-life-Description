@@ -1,27 +1,20 @@
 name: Validate IT LIFE
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
-        run: npm run check
-      - name: Run game engine tests
-        run: npm test
-      - name: Check required app files
-        run: |
+      - run: npm run check
+      - run: npm test
+      - run: |
           test -f index.html
           test -f styles.css
           test -f manifest.json

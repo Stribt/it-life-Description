@@ -7,7 +7,8 @@ export function createInitialState() {
     player: {
       name: "Молодой специалист", age: 18, money: 500000,
       health: 100, energy: 100, hunger: 100, mood: 100, stress: 0,
-      skill: 0, jobId: null, computerId: null, experienceDays: 0
+      skill: 0, jobId: null, computerId: null, experienceDays: 0,
+      hasSearched: false
     },
     log: ["1 января 1990 — новая жизнь начинается."]
   };
@@ -24,12 +25,12 @@ export function formatMoney(kopecks) {
   return new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(Math.floor(kopecks/100))+" ₽";
 }
 const ACTIONS = {
-  rest: {minutes:60,cost:0,label:"Ты немного отдохнул.",short:"Энергия восстановлена."},
-  sleep: {minutes:480,cost:0,label:"Ты хорошо выспался.",short:"После сна стало легче."},
+  rest: {minutes:60,label:"Ты немного отдохнул.",short:"Энергия восстановлена."},
+  sleep: {minutes:480,label:"Ты хорошо выспался.",short:"После сна стало легче."},
   eat: {minutes:30,cost:12000,label:"Ты перекусил и восстановил силы.",short:"Ты поел."},
-  study: {minutes:120,cost:0,label:"Ты два часа изучал основы компьютерной техники.",short:"Навык IT повышен."},
-  search: {minutes:60,cost:0,label:"Ты изучил объявления и нашёл подходящие вакансии.",short:"Вакансии обновлены."},
-  work: {minutes:480,cost:0,label:"Рабочая смена завершена.",short:"Зарплата начислена."}
+  study: {minutes:120,label:"Ты два часа изучал основы компьютерной техники.",short:"Навык IT повышен."},
+  search: {minutes:60,label:"Ты изучил объявления и нашёл подходящие вакансии.",short:"Вакансии обновлены."},
+  work: {minutes:480,label:"Рабочая смена завершена.",short:"Зарплата начислена."}
 };
 export function performAction(state, action) {
   const rule = ACTIONS[action];
@@ -56,20 +57,19 @@ export function performAction(state, action) {
   if (action==="sleep") { player.energy=100; player.stress=clamp(player.stress-25); player.health=clamp(player.health+(player.hunger>10?3:0)); }
   if (action==="eat") { player.money-=rule.cost; player.hunger=100; player.mood=clamp(player.mood+5); }
   if (action==="study") { player.skill+=1; player.mood=clamp(player.mood+2); }
-  if (action==="search") { player.mood=clamp(player.mood+1); }
+  if (action==="search") { player.mood=clamp(player.mood+1); player.hasSearched=true; }
   if (action==="work") {
     const job=JOBS.find(x=>x.id===player.jobId);
     const performance = player.energy<40 || player.hunger<25 ? 0.7 : 1;
     const pay = Math.round(job.salary*performance);
     player.money += pay;
     player.stress=clamp(player.stress+8);
-    player.experienceDays += 1;
     next.log.unshift("За смену получено "+formatMoney(pay)+".");
   }
   if (player.hunger===0) { player.health=clamp(player.health-8); player.mood=clamp(player.mood-10); }
   if (player.energy===0) { player.health=clamp(player.health-5); player.stress=clamp(player.stress+10); }
   if (player.stress>=90) player.mood=clamp(player.mood-8);
-  if (next.time.month===1 && next.time.day===1 && next.time.year>state.time.year) {
+  if (next.time.year>state.time.year) {
     player.age += next.time.year-state.time.year;
     next.log.unshift("Наступил "+next.time.year+" год. Тебе "+player.age+" лет.");
   }

@@ -28,5 +28,7 @@ function migrate(raw) {
 }
 export function loadGame(){try{const raw=localStorage.getItem(KEY);if(!raw)return null;return migrate(JSON.parse(raw));}catch(error){console.error("Не удалось загрузить сохранение IT LIFE:",error);return null;}}
 export function saveGame(state){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(error){console.error("Не удалось сохранить игру IT LIFE:",error);return false;}}
+export function exportSaveCode(state){try{const bytes=new TextEncoder().encode(JSON.stringify({format:"ITLIFE_SAVE",version:1,state}));let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary);}catch(error){console.error("Не удалось экспортировать сохранение:",error);return "";}}
+export function importSaveCode(code){try{const binary=atob(String(code).trim());const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));const payload=JSON.parse(new TextDecoder().decode(bytes));const raw=payload&&payload.format==="ITLIFE_SAVE"?payload.state:payload;const state=migrate(raw);if(!state||!validateState(state))return null;return saveGame(state)?state:null;}catch(error){console.error("Не удалось импортировать сохранение:",error);return null;}}
 export function resetGame(){try{localStorage.removeItem(KEY);}catch(error){console.warn(error);}return createInitialState();}
 export function validateState(state){return Boolean(state&&state.version===GAME_VERSION&&state.player&&state.time&&Number.isFinite(state.player.money)&&Number.isFinite(state.time.year));}

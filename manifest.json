@@ -1,0 +1,13 @@
+{
+  "name": "IT LIFE — Симулятор жизни IT-специалиста",
+  "short_name": "IT LIFE",
+  "description": "Построй карьеру IT-специалиста, начиная с 1990 года.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#111827",
+  "icons": []
+}

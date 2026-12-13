@@ -1,8 +1,8 @@
 export const JOBS = [
-  {id:"shop-helper",title:"Помощник в компьютерном магазине",company:"Магазин «Электроника»",salary:2600000,skill:0},
-  {id:"pc-technician",title:"Младший мастер по ремонту ПК",company:"Сервисная мастерская",salary:4200000,skill:2},
-  {id:"operator",title:"Оператор вычислительного центра",company:"Городской вычислительный центр",salary:5600000,skill:4},
-  {id:"sysadmin",title:"Системный администратор",company:"Небольшая организация",salary:8500000,skill:7}
+  {id:"shop-helper",title:"Помощник в компьютерном магазине",company:"Магазин «Электроника»",salary:26000,skill:0},
+  {id:"pc-technician",title:"Младший мастер по ремонту ПК",company:"Сервисная мастерская",salary:42000,skill:2},
+  {id:"operator",title:"Оператор вычислительного центра",company:"Городской вычислительный центр",salary:56000,skill:4},
+  {id:"sysadmin",title:"Системный администратор",company:"Небольшая организация",salary:85000,skill:7}
 ];
 
 export const COMPUTERS = [

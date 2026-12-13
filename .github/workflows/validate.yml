@@ -17,11 +17,9 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: |
-          node --check src/main.js
-          node --check src/engine.js
-          node --check src/catalog.js
-          node --check src/storage.js
+        run: npm run check
+      - name: Run game engine tests
+        run: npm test
       - name: Check required app files
         run: |
           test -f index.html

@@ -1,7 +1,7 @@
 {
   "name":"it-life",
-  "version":"0.4.0",
+  "version":"0.5.0",
   "private":true,
   "type":"module",
-  "scripts":{"check":"node --check src/main.js && node --check src/engine.js && node --check src/catalog.js && node --check src/components.js && node --check src/storage.js","test":"node --test"}
+  "scripts":{"check":"node --check src/main.js && node --check src/engine.js && node --check src/catalog.js && node --check src/components.js && node --check src/education.js && node --check src/storage.js","test":"node --test"}
 }

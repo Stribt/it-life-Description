@@ -12,3 +12,5 @@
 .game-dialog .dialog-option{align-items:flex-start}
 .game-dialog .dialog-option>div{min-width:0;flex:1}
 .game-dialog .dialog-option button{flex-shrink:0;align-self:center}
+
+.education-row{display:block}.education-level{display:inline-block;margin-top:7px;color:var(--mint);font:10px "DM Mono",monospace}.education-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.education-actions button{background:#243a54;color:var(--text);border:1px solid #405775}.education-actions button:hover{border-color:var(--mint);color:var(--mint)}[data-accept-order]{white-space:nowrap}.game-dialog .education-row>div{width:100%}

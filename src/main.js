@@ -47,7 +47,7 @@ function render() {
   $("clock-label").textContent = String(state.time.hour).padStart(2,"0")+":"+String(state.time.minute).padStart(2,"0");
   $("money-value").textContent = formatMoney(state.player.money);
   $("age-value").textContent = state.player.age + " лет";
-  $("job-value").textContent = state.player.jobId ? JOBS.find(x=>x.id===state.player.jobId).title : "Безработный";
+  $("job-value").textContent = state.player.jobId ? (JOBS.find(x=>x.id===state.player.jobId)?.title ?? "Безработный") : "Безработный";
   $("pc-value").textContent = state.player.computerId ? "Есть" : "Нет";
   $("skill-value").textContent = state.player.skill + " ур.";
   $("stress-value").textContent = state.player.stress + "%";
@@ -77,7 +77,7 @@ function showJobs() {
     openDialog("Поиск первой работы", '<p class="muted">Сначала потрать один игровой час на просмотр объявлений. После этого откроются доступные вакансии.</p><div class="dialog-option"><span>Поиск вакансий · 1 час</span><button data-search-vacancies>Начать</button></div>');
     return;
   }
-  const offers = JOBS.filter(j => state.player.skill >= j.skill);
+  const offers = JOBS.filter(j => state.player.skill >= j.skill && state.time.year >= j.from);
   const html = offers.map(j => `<div class="dialog-option"><div><b>${j.title}</b><br><span class="muted">${j.company} · ${formatMoney(j.salary)}/смена · навык ${j.skill}</span></div><button data-hire="${j.id}">${state.player.jobId===j.id?"Выбрано":"Устроиться"}</button></div>`).join("");
   openDialog("Доступные вакансии", html || '<p class="muted">Пока нет подходящих вакансий. Изучи основы IT.</p>');
 }

@@ -1,12 +1,12 @@
 // Исторический каталог. Дата появления и характеристики относятся к конкретным моделям/платформам.
 export const JOBS = [
-  {id:"shop-helper",title:"Помощник в компьютерном магазине",company:"Магазин «Электроника»",salary:2600000,skill:0,from:1990},
-  {id:"pc-technician",title:"Младший мастер по ремонту ПК",company:"Сервисная мастерская",salary:4200000,skill:2,from:1990},
-  {id:"operator",title:"Оператор вычислительного центра",company:"Городской вычислительный центр",salary:5600000,skill:4,from:1990},
-  {id:"sysadmin",title:"Системный администратор",company:"Небольшая организация",salary:8500000,skill:7,from:1993},
-  {id:"web-developer",title:"Веб-разработчик",company:"Интернет-студия",salary:12500000,skill:9,from:1998},
-  {id:"it-engineer",title:"IT-инженер",company:"Технологическая компания",salary:18500000,skill:12,from:2005},
-  {id:"devops",title:"DevOps-инженер",company:"Облачная инфраструктура",salary:28000000,skill:16,from:2015}
+  {id:"shop-helper",title:"Помощник в компьютерном магазине",company:"Магазин «Электроника»",salary:26000,skill:0,from:1990},
+  {id:"pc-technician",title:"Младший мастер по ремонту ПК",company:"Сервисная мастерская",salary:42000,skill:2,from:1990},
+  {id:"operator",title:"Оператор вычислительного центра",company:"Городской вычислительный центр",salary:56000,skill:4,from:1990},
+  {id:"sysadmin",title:"Системный администратор",company:"Небольшая организация",salary:85000,skill:7,from:1993},
+  {id:"web-developer",title:"Веб-разработчик",company:"Интернет-студия",salary:125000,skill:9,from:1998},
+  {id:"it-engineer",title:"IT-инженер",company:"Технологическая компания",salary:185000,skill:12,from:2005},
+  {id:"devops",title:"DevOps-инженер",company:"Облачная инфраструктура",salary:280000,skill:16,from:2015}
 ];
 
 // Цена — игровая модель экономики в копейках, не историческая котировка.

@@ -39,7 +39,7 @@ function renderJob() {
 function renderShop() {
   const owned = state.player.computerId ? COMPUTERS.find(x => x.id === state.player.computerId) : null;
   $("shop-content").innerHTML = owned
-    ? `<div class="shop-item"><strong>✓ ${owned.name}</strong><p>${owned.cpu} · ${owned.ram} RAM<br>Куплен за ${formatMoney(owned.price)}</p></div>`
+    ? `<div class="shop-item"><strong>✓ ${owned.name}</strong><p>${owned.cpu} (${owned.cpuMHz})<br>${owned.ram} ${owned.ramType}<br>${owned.gpu} · ${owned.storage}<br>${owned.bus} · ${owned.os}</p></div>`
     : '<div class="shop-item"><strong>Компьютера пока нет</strong><p>Первый компьютер откроет новые возможности обучения и работы.</p></div>';
 }
 function render() {
@@ -85,7 +85,7 @@ function showShop() {
   const html = COMPUTERS.map(pc => {
     const available = state.time.year >= pc.year;
     const owned = state.player.computerId === pc.id;
-    return `<div class="dialog-option"><div><b>${pc.name}</b><br><span class="muted">${pc.cpu} · ${pc.ram} RAM · выпуск ${pc.year}<br>${formatMoney(pc.price)}</span></div><button data-buy="${pc.id}" ${(!available || state.player.money<pc.price || state.player.computerId || owned)?"disabled":""}>${owned?"Куплен":!available?"Рано":"Купить"}</button></div>`;
+    return `<div class="dialog-option"><div><b>${pc.name}</b><br><span class="muted">${pc.cpu} (${pc.cpuMHz}) · ${pc.socket}<br>${pc.ram} ${pc.ramType}<br>${pc.gpu} · ${pc.storage}<br>Шина: ${pc.bus} · ОС: ${pc.os}<br>Год модели: ${pc.year}<br>${pc.note}<br>${formatMoney(pc.price)}</span></div><button data-buy="${pc.id}" ${(!available || state.player.money<pc.price || state.player.computerId || owned)?"disabled":""}>${owned?"Куплен":!available?"Рано":"Купить"}</button></div>`;
   }).join("");
   openDialog("Компьютерный магазин", html);
 }

@@ -1,5 +1,5 @@
-import { createInitialState, loadGame, saveGame, resetGame } from "./storage.js";
-import { advanceTime, formatDate, formatMoney, performAction } from "./engine.js";
+import { createInitialState, loadGame, saveGame } from "./storage.js";
+import { formatMoney, performAction } from "./engine.js";
 import { JOBS, COMPUTERS } from "./catalog.js";
 
 let state = loadGame() ?? createInitialState();
@@ -20,10 +20,7 @@ function dateText() {
   return `${state.time.day} ${months[state.time.month-1]} ${state.time.year}`;
 }
 function renderNeeds() {
-  const needs = [
-    ["Энергия",state.player.energy],["Сытость",state.player.hunger],
-    ["Настроение",state.player.mood],["Здоровье",state.player.health]
-  ];
+  const needs = [["Энергия",state.player.energy],["Сытость",state.player.hunger],["Настроение",state.player.mood],["Здоровье",state.player.health]];
   $("needs-grid").innerHTML = needs.map(([name,value]) => {
     const tone = value < 25 ? "danger" : value < 50 ? "warning" : "";
     return `<div><div class="need-head"><span>${name}</span><b>${value}%</b></div><div class="bar ${tone}"><span style="width:${value}%"></span></div></div>`;
@@ -65,16 +62,21 @@ function escapeHtml(text) { return String(text).replace(/[&<>"']/g, c => ({"&":"
 
 function applyAction(action) {
   const result = performAction(state, action);
-  if (!result.ok) { notify(result.message); return; }
+  if (!result.ok) { notify(result.message); return false; }
   state = result.state;
   log(result.message);
   persist(); notify(result.shortMessage ?? result.message);
+  return true;
 }
 function openDialog(title, body) {
-  $("dialog-content").innerHTML = `<span class="eyebrow">IT LIFE · 1990</span><h2>${title}</h2>${body}`;
+  $("dialog-content").innerHTML = `<span class="eyebrow">IT LIFE · ${state.time.year}</span><h2>${title}</h2>${body}`;
   dialog.showModal();
 }
 function showJobs() {
+  if (!state.player.hasSearched) {
+    openDialog("Поиск первой работы", '<p class="muted">Сначала потрать один игровой час на просмотр объявлений. После этого откроются доступные вакансии.</p><div class="dialog-option"><span>Поиск вакансий · 1 час</span><button data-search-vacancies>Начать</button></div>');
+    return;
+  }
   const offers = JOBS.filter(j => state.player.skill >= j.skill);
   const html = offers.map(j => `<div class="dialog-option"><div><b>${j.title}</b><br><span class="muted">${j.company} · ${formatMoney(j.salary)}/смена · навык ${j.skill}</span></div><button data-hire="${j.id}">${state.player.jobId===j.id?"Выбрано":"Устроиться"}</button></div>`).join("");
   openDialog("Доступные вакансии", html || '<p class="muted">Пока нет подходящих вакансий. Изучи основы IT.</p>');
@@ -89,7 +91,7 @@ function showShop() {
 }
 function hire(id) {
   const job = JOBS.find(j=>j.id===id);
-  if (!job || state.player.skill < job.skill) return;
+  if (!job || state.player.skill < job.skill || !state.player.hasSearched) return;
   state.player.jobId = id; log("Ты устроился: "+job.title+"."); persist(); dialog.close(); notify("Поздравляем с первой работой!");
 }
 function buy(id) {
@@ -103,8 +105,10 @@ document.querySelectorAll("[data-action]").forEach(button => button.addEventList
 $("job-button").addEventListener("click", showJobs);
 $("shop-button").addEventListener("click", showShop);
 $("dialog-content").addEventListener("click", event => {
+  const searchButton = event.target.closest("[data-search-vacancies]");
   const hireButton = event.target.closest("[data-hire]");
   const buyButton = event.target.closest("[data-buy]");
+  if (searchButton && applyAction("search")) showJobs();
   if (hireButton) hire(hireButton.dataset.hire);
   if (buyButton && !buyButton.disabled) buy(buyButton.dataset.buy);
 });

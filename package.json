@@ -1,0 +1,10 @@
+{
+  "name": "it-life",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/main.js && node --check src/engine.js && node --check src/catalog.js && node --check src/storage.js",
+    "test": "node --test"
+  }
+}

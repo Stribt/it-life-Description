@@ -159,7 +159,7 @@ function showComputer() {
   const build = state.player.pcBuild || {};
   const status = getBuildStatus(state.player);
   const categories = COMPONENT_TYPES.map(type =>
-    '<button class="nav-item ' + (selectedPartType === type.id ? 'active' : '') +
+    '<button class="part-filter-button ' + (selectedPartType === type.id ? 'active' : '') +
     '" data-part-filter="' + type.id + '">' + type.label + '</button>'
   ).join("");
   const installed = Object.entries(build).map(([slot,id]) => {

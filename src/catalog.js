@@ -11,9 +11,9 @@ export const JOBS = [
 
 // Цена — игровая модель экономики в копейках, не историческая котировка.
 export const COMPUTERS = [
-  {id:"xt-286",name:"IBM PC/AT-совместимый 286",year:1990,price:420000,cpu:"Intel 80286-12",cpuMHz:"12 МГц",socket:"Socket 2",ram:"1 MB",ramType:"30-pin SIMM",gpu:"VGA 256 KB",storage:"HDD 40 MB",bus:"ISA",os:"MS-DOS 4.01",note:"Типичная AT-система начала 1990-х."},
-  {id:"386sx",name:"Компьютер на 386SX",year:1990,price:495000,cpu:"Intel 80386SX-16",cpuMHz:"16 МГц",socket:"386 PGA",ram:"2 MB",ramType:"30-pin SIMM",gpu:"VGA 512 KB",storage:"HDD 80 MB",bus:"ISA",os:"MS-DOS 5.0",note:"Упрощённая 16-битная внешняя шина."},
-  {id:"386dx",name:"Компьютер на 386DX",year:1990,price:610000,cpu:"Intel 80386DX-25",cpuMHz:"25 МГц",socket:"386 PGA",ram:"4 MB",ramType:"30-pin SIMM",gpu:"VGA 512 KB",storage:"HDD 120 MB",bus:"ISA",os:"MS-DOS 5.0",note:"Полноценная 32-битная система."},
+  {id:"xt-286",name:"IBM PC/AT-совместимый 286",year:1990,price:420000,cpu:"Intel 80286-12",cpuMHz:"12 МГц",socket:"PGA68",ram:"1 MB",ramType:"30-pin SIMM",gpu:"VGA 256 KB",storage:"HDD 40 MB",bus:"ISA",os:"MS-DOS 4.01",note:"Типичная AT-система начала 1990-х."},
+  {id:"386sx",name:"Компьютер на 386SX",year:1990,price:495000,cpu:"Intel 80386SX-16",cpuMHz:"16 МГц",socket:"PLCC68",ram:"2 MB",ramType:"30-pin SIMM",gpu:"VGA 512 KB",storage:"HDD 80 MB",bus:"ISA",os:"MS-DOS 5.0",note:"Упрощённая 16-битная внешняя шина."},
+  {id:"386dx",name:"Компьютер на 386DX",year:1990,price:610000,cpu:"Intel 80386DX-25",cpuMHz:"25 МГц",socket:"PGA132",ram:"4 MB",ramType:"30-pin SIMM",gpu:"VGA 512 KB",storage:"HDD 120 MB",bus:"ISA",os:"MS-DOS 5.0",note:"Полноценная 32-битная система."},
   {id:"486dx2",name:"Компьютер на 486DX2",year:1992,price:950000,cpu:"Intel 80486DX2-66",cpuMHz:"66 МГц",socket:"Socket 3",ram:"8 MB",ramType:"30-pin SIMM",gpu:"VLB VGA 1 MB",storage:"HDD 250 MB",bus:"VLB / ISA",os:"MS-DOS 6.0",note:"486DX2 с удвоением внутренней частоты."},
   {id:"pentium",name:"Pentium 75",year:1994,price:1450000,cpu:"Intel Pentium 75",cpuMHz:"75 МГц",socket:"Socket 5",ram:"8 MB",ramType:"72-pin SIMM",gpu:"PCI SVGA 1 MB",storage:"HDD 540 MB",bus:"PCI / ISA",os:"Windows 95",note:"Первое поколение Pentium."},
   {id:"pentium-mm",name:"Pentium MMX 200",year:1997,price:2350000,cpu:"Intel Pentium MMX 200",cpuMHz:"200 МГц",socket:"Socket 7",ram:"32 MB",ramType:"72-pin EDO SIMM",gpu:"S3 Virge PCI 4 MB",storage:"HDD 2.1 GB",bus:"PCI / ISA",os:"Windows 95 OSR2",note:"MMX-инструкции и EDO-память."},

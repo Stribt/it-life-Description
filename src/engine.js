@@ -118,7 +118,8 @@ export function purchaseComputer(currentState,computerId) {
   return {ok:true,state:next,message:"Покупка совершена: "+computer.name+"."};
 }
 export function hasComputer(player) {
-  return Boolean(player.computerId||Object.values(player.pcBuild||{}).every(Boolean));
+  const status=getBuildStatus(player);
+  return Boolean(player.computerId||(status.complete&&status.compatible));
 }
 
 export function getBuildStatus(player) {

@@ -234,7 +234,7 @@ const eraPayFactor = year => year<1995?1:year<2000?1.7:year<2005?2.5:year<2010?3
 export function getFreelanceOffers(state) {
   const p=state.player;
   return FREELANCE_TASKS.filter(task=>state.time.year>=task.from &&
-    (p.educationSkills?.[task.topic]||0)>=task.level*100)
+    (p.educationSkills?.[task.topic]||0)>=(task.level===0?12:task.level*100))
     .map(task=>{
       const level=Math.floor((p.educationSkills?.[task.topic]||0)/100);
       const skillBonus=Math.min(1.5,Math.max(0,p.skill)*0.025);

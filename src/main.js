@@ -1,4 +1,4 @@
-import { loadGame, saveGame } from "./storage.js";
+import { loadGame, saveGame, exportSaveCode, importSaveCode } from "./storage.js";
 import { createInitialState, formatMoney, performAction, hireJob, purchaseComputer, purchaseComponent, installComponent, getBuildStatus, assembleComputer, repairComputer, studyTopic, getFreelanceOffers, acceptFreelanceOrder, completeFreelanceOrder } from "./engine.js";
 import { JOBS, COMPUTERS } from "./catalog.js";
 import { COMPONENTS, COMPONENT_TYPES, componentById } from "./components.js";
@@ -122,6 +122,23 @@ function openDialog(title, body) {
   $("dialog-content").innerHTML = '<span class="eyebrow">IT LIFE · ' + state.time.year +
     '</span><h2>' + title + '</h2>' + body;
   if (!dialog.open) dialog.showModal();
+}
+function showSaveTransfer() {
+  const code=exportSaveCode(state);
+  openDialog("Перенос сохранения",'<p class="muted">Скопируй этот код в Chrome, а затем вставь его в установленную APK-версию игры. Код содержит весь игровой прогресс.</p><textarea id="save-export-code" rows="5" readonly style="width:100%;box-sizing:border-box"></textarea><button class="wide-button" data-copy-save>Скопировать код сохранения</button><hr><h3>Импорт сохранения</h3><p class="muted">Вставь код из браузерной версии. Текущее сохранение в приложении будет заменено импортированным.</p><textarea id="save-import-code" rows="5" placeholder="Вставь код сохранения сюда" style="width:100%;box-sizing:border-box"></textarea><button class="wide-button" data-import-save>Импортировать сохранение</button>');
+  $("save-export-code").value=code;
+}
+async function copySaveCode() {
+  const field=$("save-export-code");
+  if(!field)return;
+  try { await navigator.clipboard.writeText(field.value); notify("Код сохранения скопирован."); }
+  catch { field.focus();field.select();notify("Выдели код и скопируй его вручную."); }
+}
+function handleImportSave() {
+  const field=$("save-import-code");
+  const imported=importSaveCode(field?.value||"");
+  if(!imported){notify("Не удалось прочитать код. Проверь, что скопирован весь текст.");return;}
+  state=imported;render();dialog.close();notify("Сохранение успешно перенесено.");
 }
 function showJobs() {
   if (!state.player.hasSearched) {
@@ -307,6 +324,8 @@ function boot() {
     const studyButton = target.closest("[data-study]");
     const acceptOrderButton = target.closest("[data-accept-order]");
     const completeOrderButton = target.closest("[data-complete-order]");
+    const copySaveButton = target.closest("[data-copy-save]");
+    const importSaveButton = target.closest("[data-import-save]");
     if (actionButton) applyAction(actionButton.dataset.action);
     else if (navButton) handleNavigation(navButton.dataset.tab, navButton);
     else if (searchButton && applyAction("search")) showJobs();
@@ -318,6 +337,9 @@ function boot() {
     else if (studyButton) handleStudy(studyButton.dataset.study,studyButton.dataset.mode);
     else if (acceptOrderButton) handleAcceptOrder(acceptOrderButton.dataset.acceptOrder);
     else if (completeOrderButton) handleCompleteOrder();
+    else if (copySaveButton) copySaveCode();
+    else if (importSaveButton) handleImportSave();
+    else if (target.closest("#save-transfer-button")) showSaveTransfer();
     else if (target.closest("#job-button")) showJobs();
     else if (target.closest("#shop-button")) showComputer();
   });

@@ -6,8 +6,8 @@
 .app-status.error{border-color:#9c4c4c;background:#431f28;color:#ffe1e1}
 
 .component-filters{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-.component-filters .nav-item{flex:1 1 30%;min-width:82px;border:1px solid var(--line);background:#19283d}
-.component-filters .nav-item.active{border-color:var(--mint);background:#1b3440;color:var(--mint)}
+.component-filters .part-filter-button{flex:1 1 30%;min-width:82px;border:1px solid var(--line);background:#19283d}
+.component-filters .part-filter-button.active{border-color:var(--mint);background:#1b3440;color:var(--mint)}
 .game-dialog h3{font-size:13px;margin:18px 0 8px;color:var(--mint)}
 .game-dialog .dialog-option{align-items:flex-start}
 .game-dialog .dialog-option>div{min-width:0;flex:1}

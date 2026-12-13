@@ -2,7 +2,7 @@ import { createInitialState, GAME_VERSION, getAge } from "./engine.js";
 const KEY="it-life-save-v1";
 function migrate(raw) {
   if(!raw||typeof raw!=="object"||!raw.player||!raw.time)return null;
-  if(![1,2,3,4,GAME_VERSION].includes(raw.version))return null;
+  if(![1,2,3,4,5,GAME_VERSION].includes(raw.version))return null;
   const fresh=createInitialState();
   const state={...fresh,...raw,time:{...fresh.time,...raw.time},player:{...fresh.player,...raw.player}};
   state.player.birthDate=state.player.birthDate&&typeof state.player.birthDate==="object"?state.player.birthDate:{year:1972,month:1,day:1};
@@ -18,6 +18,9 @@ function migrate(raw) {
   state.player.educationSkills=state.player.educationSkills&&typeof state.player.educationSkills==="object"?state.player.educationSkills:{};
   state.player.studyHours=Math.max(0,Math.floor(Number(state.player.studyHours)||0));
   state.player.portfolio=Array.isArray(state.player.portfolio)?state.player.portfolio.filter(item=>item&&typeof item.title==="string"):[];
+  state.player.freelanceReputation=Math.max(0,Math.min(100,Number(state.player.freelanceReputation)||0));
+  state.player.freelanceCompleted=Math.max(0,Math.floor(Number(state.player.freelanceCompleted)||0));
+  state.player.activeOrder=typeof state.player.activeOrder==="string"?state.player.activeOrder:null;
   state.player.pcCondition=Math.max(0,Math.min(100,Number(state.player.pcCondition)||100));
   state.version=GAME_VERSION;
   state.log=Array.isArray(state.log)?state.log.filter(item=>typeof item==="string").slice(0,12):fresh.log;

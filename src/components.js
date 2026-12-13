@@ -33,7 +33,7 @@ const defs = [
   ["motherboard","Материнская плата","board",p=>({socket:p.socket,ramType:p.ramType,expansionBus:p.gpuBus,storageBus:p.storageBus,formFactor:p.form,powerStandard:p.power})],
   ["cpu","Процессор","cpu",p=>({socket:p.socket,clock:p.cpu[2],performance:p.cpu[3]})],
   ["ram","Оперативная память","ram",p=>({ramType:p.ramType,capacity:p.ram[2]})],
-  ["gpu","Видеокарта","gpu",p=>({bus:p.gpuBus,vram:p.gpu[3]})],
+  ["gpu","Видеокарта","gpu",p=>({bus:p.gpuBus,vram:p.gpu[3],powerRequired:p.watts>=500?170:p.watts>=400?120:p.watts>=350?75:p.watts>=300?45:p.watts>=250?30:p.watts>=200?20:10})],
   ["storage","Накопитель","disk",p=>({interface:p.storageBus,capacity:p.disk[3]})],
   ["psu","Блок питания","psu",p=>({wattage:p.watts,powerStandard:p.power})],
   ["case","Корпус","case",p=>({formFactor:p.form})]

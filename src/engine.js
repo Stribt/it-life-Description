@@ -2,7 +2,7 @@ import { JOBS, COMPUTERS } from "./catalog.js";
 import { COMPONENTS, COMPONENT_TYPES, componentById } from "./components.js";
 import { educationTopicById, educationLevel } from "./education.js";
 
-export const GAME_VERSION = 5;
+export const GAME_VERSION = 6;
 export const SAVE_KEY = "it-life-save-v1";
 
 export function createInitialState() {
@@ -15,7 +15,7 @@ export function createInitialState() {
       age: 18, money: 500000, health: 100, energy: 100, hunger: 100,
       mood: 100, stress: 0, skill: 0, jobId: null, computerId: null,
       experienceDays: 0, hasSearched: false, publicComputerVisits: 0,
-      educationSkills: {}, studyHours: 0, portfolio: [],
+      educationSkills: {}, studyHours: 0, portfolio: [], freelanceReputation: 0, freelanceCompleted: 0, activeOrder: null,
       inventory: [], pcBuild: { motherboard:null,cpu:null,ram:null,gpu:null,storage:null,psu:null,case:null },
       pcCondition: 100
     },
@@ -215,4 +215,67 @@ export function repairComputer(currentState) {
   const next=clone(currentState);next.player.money-=cost;next.player.pcCondition=100;
   appendLog(next,"Компьютер отремонтирован за 100 ₽.");
   return {ok:true,state:next,message:"Компьютер снова исправен."};
+}
+
+
+const FREELANCE_TASKS = [
+  {id:"dos-help",title:"Помочь настроить DOS-компьютер",topic:"dos",from:1990,level:0,hours:3,basePay:12000,description:"Настройка файлов, CONFIG.SYS и AUTOEXEC.BAT."},
+  {id:"pc-setup",title:"Установить и настроить Windows",topic:"windows",from:1990,level:0,hours:4,basePay:18000,description:"Установка системы и базовых программ."},
+  {id:"pc-repair",title:"Диагностика неисправности ПК",topic:"dos",from:1990,level:1,hours:5,basePay:26000,description:"Найти причину сбоя и восстановить работу."},
+  {id:"network-setup",title:"Настроить локальную сеть",topic:"tcpip",from:1993,level:1,hours:8,basePay:65000,description:"Адресация, общий доступ и проверка соединения."},
+  {id:"linux-admin",title:"Настроить Linux-сервер",topic:"linux",from:1994,level:2,hours:12,basePay:110000,description:"Пользователи, службы, SSH и журналы."},
+  {id:"web-page",title:"Сделать простую веб-страницу",topic:"javascript",from:1995,level:1,hours:8,basePay:85000,description:"HTML и JavaScript для небольшой страницы."},
+  {id:"automation",title:"Написать скрипт автоматизации",topic:"bash",from:1995,level:2,hours:10,basePay:140000,description:"Автоматизировать повторяющуюся задачу."},
+  {id:"database",title:"Создать базу данных и запросы",topic:"sql",from:1996,level:2,hours:12,basePay:180000,description:"Таблицы, связи и SQL-запросы."},
+  {id:"python-script",title:"Написать программу на Python",topic:"python",from:1991,level:2,hours:12,basePay:220000,description:"Небольшая прикладная программа или утилита."}
+];
+const eraPayFactor = year => year<1995?1:year<2000?1.7:year<2005?2.5:year<2010?3.5:year<2015?4.8:year<2020?6.5:year<2025?8:9.5;
+
+export function getFreelanceOffers(state) {
+  const p=state.player;
+  return FREELANCE_TASKS.filter(task=>state.time.year>=task.from &&
+    (p.educationSkills?.[task.topic]||0)>=task.level*100)
+    .map(task=>{
+      const level=Math.floor((p.educationSkills?.[task.topic]||0)/100);
+      const skillBonus=Math.min(1.5,Math.max(0,p.skill)*0.025);
+      const reputationBonus=Math.min(0.5,Math.max(0,p.freelanceReputation||0)*0.01);
+      const pay=Math.round(task.basePay*eraPayFactor(state.time.year)*(1+Math.max(0,level-task.level)*0.12+skillBonus+reputationBonus));
+      return {...task,pay};
+    });
+}
+export function acceptFreelanceOrder(currentState,orderId) {
+  if(currentState.player.activeOrder)return fail("Сначала заверши или отмени текущий заказ.");
+  const offer=getFreelanceOffers(currentState).find(item=>item.id===orderId);
+  if(!offer)return fail("Заказ недоступен: проверь год и необходимые знания.");
+  const next=clone(currentState);
+  next.player.activeOrder=offer.id;
+  appendLog(next,"Принят заказ: "+offer.title+".");
+  return {ok:true,state:next,message:"Заказ принят: "+offer.title+"."};
+}
+export function completeFreelanceOrder(currentState) {
+  const p=currentState.player;
+  if(!p.activeOrder)return fail("У тебя нет активного заказа.");
+  const offer=getFreelanceOffers(currentState).find(item=>item.id===p.activeOrder);
+  if(!offer)return fail("Требования заказа больше не выполнены.");
+  if(p.energy<Math.min(25,offer.hours*1.5))return fail("Ты слишком устал. Отдохни перед выполнением заказа.");
+  const next=clone(currentState),player=next.player;
+  const previousDate=Date.UTC(next.time.year,next.time.month-1,next.time.day);
+  next.time=advanceTime(next.time,offer.hours*60);
+  const currentDate=Date.UTC(next.time.year,next.time.month-1,next.time.day);
+  player.experienceDays+=Math.floor((currentDate-previousDate)/86400000);
+  player.age=getAge(next.time,player.birthDate);
+  player.hunger=clamp(player.hunger-offer.hours*2);
+  player.energy=clamp(player.energy-offer.hours*1.5);
+  player.stress=clamp(player.stress+offer.hours*.8);
+  const quality=player.energy>=35&&player.hunger>=25?1:0.75;
+  const pay=Math.round(offer.pay*quality);
+  player.money+=pay;
+  player.freelanceCompleted=(player.freelanceCompleted||0)+1;
+  player.freelanceReputation=clamp((player.freelanceReputation||0)+ (quality===1?3:1),0,100);
+  player.educationSkills[offer.topic]=(player.educationSkills[offer.topic]||0)+15;
+  player.portfolio=player.portfolio||[];
+  player.portfolio.push({topicId:offer.topic,title:offer.title,year:next.time.year,paid:true});
+  player.activeOrder=null;
+  appendLog(next,"Заказ выполнен: "+offer.title+". Получено "+formatMoney(pay)+".");
+  return {ok:true,state:next,message:"Заказ выполнен. Получено "+formatMoney(pay)+".",shortMessage:offer.hours+" ч · репутация +"+(quality===1?3:1)};
 }

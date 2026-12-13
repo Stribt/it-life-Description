@@ -196,7 +196,7 @@ function showComputer() {
     '<h3>Текущая конфигурация</h3>'+installed+
     '<div class="shop-item"><b>Проверка совместимости</b><ul class="event-log">'+issues+'</ul>'+buildButton+'</div>'+
     '<h3>Магазин комплектующих</h3><div class="component-filters">'+categories+'</div>'+parts;
-  openDialog("Сборка компьютера",body);
+  openDialog("Магазин комплектующих",body);
 }
 function handleComponent(id) {
   const owned = state.player.inventory.includes(id);
@@ -243,7 +243,7 @@ function handleBuy(id) {
 function handleNavigation(tab, button) {
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
   if (tab === "computer") showComputer();
-  else if (tab === "shop") showShop();
+  else if (tab === "shop") showComputer();
   else if (tab === "work") showJobs();
   else if (tab === "skills") {
     openDialog("Навыки персонажа",
@@ -280,7 +280,7 @@ function boot() {
     else if (filterButton) { selectedPartType = filterButton.dataset.partFilter; showComputer(); }
     else if (assembleButton) handleAssemble();
     else if (target.closest("#job-button")) showJobs();
-    else if (target.closest("#shop-button")) showShop();
+    else if (target.closest("#shop-button")) showComputer();
   });
 
   render();

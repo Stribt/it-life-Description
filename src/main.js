@@ -1,7 +1,8 @@
 import { loadGame, saveGame } from "./storage.js";
-import { createInitialState, formatMoney, performAction, hireJob, purchaseComputer, purchaseComponent, installComponent, getBuildStatus, assembleComputer, repairComputer } from "./engine.js";
+import { createInitialState, formatMoney, performAction, hireJob, purchaseComputer, purchaseComponent, installComponent, getBuildStatus, assembleComputer, repairComputer, studyTopic, getFreelanceOffers, acceptFreelanceOrder, completeFreelanceOrder } from "./engine.js";
 import { JOBS, COMPUTERS } from "./catalog.js";
 import { COMPONENTS, COMPONENT_TYPES, componentById } from "./components.js";
+import { EDUCATION_TOPICS, educationLevel, educationLevelName } from "./education.js";
 
 const $ = id => document.getElementById(id);
 let state;
@@ -240,16 +241,48 @@ function handleBuy(id) {
   showShop();
   notify(result.message);
 }
+
+function showSkills() {
+  const groups=[...new Set(EDUCATION_TOPICS.filter(t=>state.time.year>=t.from).map(t=>t.group))];
+  const topics=groups.map(group=>{
+    const rows=EDUCATION_TOPICS.filter(t=>t.group===group&&state.time.year>=t.from).map(topic=>{
+      const xp=state.player.educationSkills?.[topic.id]||0;
+      const level=educationLevel(xp);
+      return '<div class="dialog-option education-row"><div><b>'+escapeHtml(topic.name)+'</b><br><span class="muted">'+escapeHtml(topic.description)+'</span><br><span class="education-level">'+educationLevelName(level)+' · '+xp+' XP</span></div><div class="education-actions"><button data-study="'+topic.id+'" data-mode="read">Читать · '+topic.hours.read+' ч</button><button data-study="'+topic.id+'" data-mode="practice">Практика · '+topic.hours.practice+' ч</button><button data-study="'+topic.id+'" data-mode="project">Проект · '+topic.hours.project+' ч</button></div></div>';
+    }).join("");
+    return '<h3>'+escapeHtml(group)+'</h3>'+rows;
+  }).join("");
+  const offers=getFreelanceOffers(state);
+  const active=state.player.activeOrder;
+  const activeTask=offers.find(x=>x.id===active);
+  const freelance='<h3>Подработка и заказы</h3><p class="muted">Репутация: '+(state.player.freelanceReputation||0)+'/100 · выполнено заказов: '+(state.player.freelanceCompleted||0)+'</p>'+
+    (activeTask?'<div class="shop-item"><b>Активный заказ: '+escapeHtml(activeTask.title)+'</b><p>'+escapeHtml(activeTask.description)+' · '+activeTask.hours+' ч · оплата '+formatMoney(activeTask.pay)+'</p><button class="wide-button" data-complete-order>Выполнить заказ</button></div>':
+    offers.map(task=>'<div class="dialog-option"><div><b>'+escapeHtml(task.title)+'</b><br><span class="muted">'+escapeHtml(task.description)+'<br>'+task.hours+' ч · требуемый уровень '+task.level+' · '+formatMoney(task.pay)+'</span></div><button data-accept-order="'+task.id+'">Принять</button></div>').join("")||'<p class="muted">Пока нет доступных заказов. Изучай навыки и следи за появлением новых технологий.</p>');
+  openDialog("Обучение и развитие",'<p class="muted">Изучай документацию, практикуйся и создавай проекты. Каждое занятие продвигает календарь и расходует силы.</p>'+topics+freelance);
+}
+function handleStudy(topicId,mode) {
+  const result=studyTopic(state,topicId,mode);
+  if(!result.ok){notify(result.message);return;}
+  state=result.state;persist();showSkills();notify(result.shortMessage||result.message);
+}
+function handleAcceptOrder(id) {
+  const result=acceptFreelanceOrder(state,id);
+  if(!result.ok){notify(result.message);return;}
+  state=result.state;persist();showSkills();notify(result.message);
+}
+function handleCompleteOrder() {
+  const result=completeFreelanceOrder(state);
+  if(!result.ok){notify(result.message);return;}
+  state=result.state;persist();showSkills();notify(result.message);
+}
+
 function handleNavigation(tab, button) {
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
   if (tab === "computer") showComputer();
   else if (tab === "shop") showComputer();
   else if (tab === "work") showJobs();
-  else if (tab === "skills") {
-    openDialog("Навыки персонажа",
-      '<p>Общий уровень IT: <b>' + state.player.skill + '</b></p>' +
-      '<p class="muted">Учись, чтобы открывать более высокооплачиваемые профессии.</p>');
-  } else {
+  else if (tab === "skills") showSkills();
+  else {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -271,6 +304,9 @@ function boot() {
     const componentButton = target.closest("[data-component]");
     const filterButton = target.closest("[data-part-filter]");
     const assembleButton = target.closest("[data-assemble]");
+    const studyButton = target.closest("[data-study]");
+    const acceptOrderButton = target.closest("[data-accept-order]");
+    const completeOrderButton = target.closest("[data-complete-order]");
     if (actionButton) applyAction(actionButton.dataset.action);
     else if (navButton) handleNavigation(navButton.dataset.tab, navButton);
     else if (searchButton && applyAction("search")) showJobs();
@@ -279,6 +315,9 @@ function boot() {
     else if (componentButton && !componentButton.disabled) handleComponent(componentButton.dataset.component);
     else if (filterButton) { selectedPartType = filterButton.dataset.partFilter; showComputer(); }
     else if (assembleButton) handleAssemble();
+    else if (studyButton) handleStudy(studyButton.dataset.study,studyButton.dataset.mode);
+    else if (acceptOrderButton) handleAcceptOrder(acceptOrderButton.dataset.acceptOrder);
+    else if (completeOrderButton) handleCompleteOrder();
     else if (target.closest("#job-button")) showJobs();
     else if (target.closest("#shop-button")) showComputer();
   });

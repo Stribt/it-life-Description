@@ -1,7 +1,11 @@
 {
-  "name":"it-life",
-  "version":"0.5.0",
-  "private":true,
-  "type":"module",
-  "scripts":{"check":"node --check src/main.js && node --check src/engine.js && node --check src/catalog.js && node --check src/components.js && node --check src/education.js && node --check src/storage.js","test":"node --test"}
+  "name": "it-life",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/main.js && node --check src/engine.js && node --check src/catalog.js && node --check src/components.js && node --check src/education.js && node --check src/storage.js",
+    "test": "node --test",
+    "build:android": "node scripts/prepare-android.js"
+  }
 }

@@ -1,5 +1,5 @@
-import { createInitialState, loadGame, saveGame } from "./storage.js";
-import { formatMoney, performAction } from "./engine.js";
+import { loadGame, saveGame } from "./storage.js";
+import { createInitialState, formatMoney, performAction } from "./engine.js";
 import { JOBS, COMPUTERS } from "./catalog.js";
 
 let state = loadGame() ?? createInitialState();

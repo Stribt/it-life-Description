@@ -4,3 +4,11 @@
 .app-status{display:none;position:fixed;z-index:30;top:10px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:10px 14px;border:1px solid #47745f;border-radius:9px;background:#17372e;color:#d9ffea;font-size:12px;text-align:center;box-shadow:0 8px 30px #0008}
 .app-status.visible{display:block}
 .app-status.error{border-color:#9c4c4c;background:#431f28;color:#ffe1e1}
+
+.component-filters{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.component-filters .nav-item{flex:1 1 30%;min-width:82px;border:1px solid var(--line);background:#19283d}
+.component-filters .nav-item.active{border-color:var(--mint);background:#1b3440;color:var(--mint)}
+.game-dialog h3{font-size:13px;margin:18px 0 8px;color:var(--mint)}
+.game-dialog .dialog-option{align-items:flex-start}
+.game-dialog .dialog-option>div{min-width:0;flex:1}
+.game-dialog .dialog-option button{flex-shrink:0;align-self:center}

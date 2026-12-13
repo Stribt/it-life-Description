@@ -1,7 +1,8 @@
 import { JOBS, COMPUTERS } from "./catalog.js";
 import { COMPONENTS, COMPONENT_TYPES, componentById } from "./components.js";
+import { educationTopicById, educationLevel } from "./education.js";
 
-export const GAME_VERSION = 4;
+export const GAME_VERSION = 5;
 export const SAVE_KEY = "it-life-save-v1";
 
 export function createInitialState() {
@@ -14,6 +15,7 @@ export function createInitialState() {
       age: 18, money: 500000, health: 100, energy: 100, hunger: 100,
       mood: 100, stress: 0, skill: 0, jobId: null, computerId: null,
       experienceDays: 0, hasSearched: false, publicComputerVisits: 0,
+      educationSkills: {}, studyHours: 0, portfolio: [],
       inventory: [], pcBuild: { motherboard:null,cpu:null,ram:null,gpu:null,storage:null,psu:null,case:null },
       pcCondition: 100
     },
@@ -96,6 +98,35 @@ export function performAction(currentState,action) {
     if(milestones[next.time.year])appendLog(next,milestones[next.time.year]);
   }
   return {ok:true,state:next,message:rule.message,shortMessage:rule.shortMessage};
+}
+
+
+export function studyTopic(currentState,topicId,mode="read") {
+  const topic=educationTopicById(topicId);
+  if(!topic)return fail("Направление обучения не найдено.");
+  if(currentState.time.year<topic.from)return fail("Эта технология ещё не появилась в выбранной эпохе.");
+  if(!["read","practice","project"].includes(mode))return fail("Неизвестный формат обучения.");
+  const p=currentState.player,level=educationLevel(p.educationSkills?.[topicId]||0);
+  if(mode==="project"&&level<1)return fail("Сначала изучи основы и выполни практические упражнения.");
+  if(!hasComputer(p)&&mode!=="read"&&p.money<5000)return fail("Для практики нужен компьютерный класс за 50 ₽.");
+  if(p.energy<12)return fail("Слишком мало энергии. Отдохни перед занятиями.");
+  const hours=topic.hours[mode],next=clone(currentState),player=next.player;
+  const previousDate=Date.UTC(next.time.year,next.time.month-1,next.time.day);
+  next.time=advanceTime(next.time,hours*60);
+  const currentDate=Date.UTC(next.time.year,next.time.month-1,next.time.day);
+  player.experienceDays+=Math.floor((currentDate-previousDate)/86400000);
+  player.age=getAge(next.time,player.birthDate);
+  player.hunger=clamp(player.hunger-hours*2);player.energy=clamp(player.energy-hours*1.5);
+  player.mood=clamp(player.mood+(mode==="project"?3:1));player.stress=clamp(player.stress+hours*.35);
+  if(player.hunger===0)player.health=clamp(player.health-4);
+  if(!hasComputer(player)&&mode!=="read"){player.money-=5000;player.publicComputerVisits=(player.publicComputerVisits||0)+1;}
+  const points=mode==="read"?12:mode==="practice"?22:35;
+  player.educationSkills=player.educationSkills||{};player.educationSkills[topicId]=(player.educationSkills[topicId]||0)+points;
+  player.studyHours=(player.studyHours||0)+hours;
+  if(mode==="project"){player.portfolio=player.portfolio||[];player.portfolio.push({topicId,title:topic.name+" — учебный проект",year:next.time.year});}
+  const label=mode==="read"?"Прочитана документация: ":mode==="practice"?"Выполнена практика: ":"Завершён учебный проект: ";
+  appendLog(next,label+topic.name+" (+"+points+" XP).");
+  return {ok:true,state:next,message:label+topic.name+".",shortMessage:hours+" ч · "+topic.name+" · уровень "+educationLevel(player.educationSkills[topicId])};
 }
 
 export function hireJob(currentState,jobId) {

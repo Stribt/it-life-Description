@@ -8,14 +8,30 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles.css">
   <title>IT LIFE — 1990</title>
+  <script>
+    (function () {
+      window.addEventListener("error", function (event) {
+        var status = document.getElementById("app-status");
+        if (!status) return;
+        status.textContent = "Не удалось запустить JavaScript игры. " + (event.message || "Проверь загрузку файлов приложения.");
+        status.classList.add("visible", "error");
+      }, true);
+      window.addEventListener("unhandledrejection", function (event) {
+        var status = document.getElementById("app-status");
+        if (!status) return;
+        status.textContent = "Ошибка приложения: " + String(event.reason || "неизвестная ошибка");
+        status.classList.add("visible", "error");
+      });
+    })();
+  </script>
 </head>
 <body>
+  <div id="app-status" class="app-status">Запуск IT LIFE…</div>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="IT LIFE — главная"><span class="brand-mark">IT</span><span>IT LIFE <small>PERSONAL COMPUTER LIFE SIMULATOR</small></span></a>
       <div class="top-meta"><span class="year-chip" id="date-label">1 ЯНВ 1990</span><span class="clock" id="clock-label">08:00</span></div>
     </header>
-
     <main>
       <section class="status-strip">
         <div><span class="eyebrow">КАПИТАЛ</span><strong id="money-value">5 000 ₽</strong></div>
@@ -23,7 +39,6 @@
         <div><span class="eyebrow">РАБОТА</span><strong id="job-value">Безработный</strong></div>
         <div><span class="eyebrow">КОМПЬЮТЕР</span><strong id="pc-value">Нет</strong></div>
       </section>
-
       <section class="game-layout">
         <div class="main-column">
           <section class="room-panel panel">
@@ -38,19 +53,15 @@
                 <div class="keyboard"></div><div class="mouse"></div>
                 <div class="desk-leg left"></div><div class="desk-leg right"></div>
               </div>
-              <div class="chair"><i></i></div>
-              <div class="plant"><i></i><b></b></div>
-              <div class="floor"></div>
+              <div class="chair"><i></i></div><div class="plant"><i></i><b></b></div><div class="floor"></div>
               <div class="room-caption" id="room-caption">Пока здесь только стол и мечта стать айтишником.</div>
             </div>
             <div class="room-footer"><span>⌂ СЪЁМНАЯ КОМНАТА</span><span>ЭЛЕКТРИЧЕСТВО ВКЛЮЧЕНО</span></div>
           </section>
-
           <section class="panel needs-panel">
             <div class="panel-heading"><div><span class="eyebrow">СОСТОЯНИЕ ПЕРСОНАЖА</span><h2>Потребности</h2></div><span class="muted small">Показатели меняются после действий</span></div>
             <div class="needs-grid" id="needs-grid"></div>
           </section>
-
           <section class="panel actions-panel">
             <div class="panel-heading"><div><span class="eyebrow">ЧТО БУДЕМ ДЕЛАТЬ?</span><h2>Действия</h2></div><span class="muted small">Время движется только по твоему выбору</span></div>
             <div class="action-grid">
@@ -64,7 +75,6 @@
             <p class="hint" id="action-hint">Начни с поиска работы или изучения компьютерного дела.</p>
           </section>
         </div>
-
         <aside class="side-column">
           <section class="panel profile-panel">
             <span class="eyebrow">ЛИЧНОЕ ДЕЛО</span><div class="avatar">👨🏻‍💻</div><h2 id="player-name">Молодой специалист</h2><p class="muted small">Начало большого пути</p>
@@ -72,19 +82,8 @@
             <div class="profile-stat"><span>Стресс</span><b id="stress-value">0%</b></div>
             <div class="profile-stat"><span>Стаж</span><b id="experience-value">0 дней</b></div>
           </section>
-
-          <section class="panel job-panel">
-            <span class="eyebrow">КАРЬЕРА</span><h2>Трудоустройство</h2>
-            <div id="job-content"><p class="muted small">У тебя пока нет работы. Попробуй найти первую вакансию.</p></div>
-            <button class="wide-button" id="job-button">Найти работу</button>
-          </section>
-
-          <section class="panel shop-panel">
-            <span class="eyebrow">КОМПЬЮТЕРНЫЙ МАГАЗИН</span><h2>Техника эпохи</h2>
-            <div id="shop-content"></div>
-            <button class="wide-button secondary-button" id="shop-button">Открыть магазин</button>
-          </section>
-
+          <section class="panel job-panel"><span class="eyebrow">КАРЬЕРА</span><h2>Трудоустройство</h2><div id="job-content"><p class="muted small">У тебя пока нет работы. Попробуй найти первую вакансию.</p></div><button class="wide-button" id="job-button">Найти работу</button></section>
+          <section class="panel shop-panel"><span class="eyebrow">КОМПЬЮТЕРНЫЙ МАГАЗИН</span><h2>Техника эпохи</h2><div id="shop-content"></div><button class="wide-button secondary-button" id="shop-button">Открыть магазин</button></section>
           <section class="panel log-panel"><div class="panel-heading"><div><span class="eyebrow">ИСТОРИЯ</span><h2>События</h2></div></div><ul id="event-log" class="event-log"><li>1 января 1990 — новая жизнь начинается.</li></ul></section>
         </aside>
       </section>
@@ -97,7 +96,6 @@
       <button class="nav-item" data-tab="skills"><span>✧</span>Навыки</button>
     </nav>
   </div>
-
   <dialog id="game-dialog" class="game-dialog"><form method="dialog"><button class="dialog-close" aria-label="Закрыть">×</button></form><div id="dialog-content"></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./src/main.js"></script>

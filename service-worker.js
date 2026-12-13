@@ -1,4 +1,4 @@
-const CACHE = "it-life-shell-v7";
+const CACHE = "it-life-shell-v8";
 const FILES = ["./","./index.html","./styles.css","./manifest.json","./src/main.js","./src/engine.js","./src/catalog.js","./src/components.js","./src/storage.js","./assets/icons/app-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
